@@ -41,5 +41,5 @@ Remove-Item $docPath -Force -ErrorAction SilentlyContinue
 
 
 ATOMIC RED TEAMING:
-Invoke-AtomicTest T1204.002 -TestNumbers 3 (mở CMD
+Invoke-AtomicTest T1204.002 -TestNumbers * (https://www.atomicredteam.io/docs/atomics/T1204.002#atomic-test-6-excel-4-macro)
 Invoke-AtomicTest T1566.001 -TestNumbers 2 (mở ping.exe ping tới 8.8.8.8)
