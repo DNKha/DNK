@@ -1,0 +1,32 @@
+
+1. Tải lại điều kiện tiên quyết (-GetPrereqs)
+
+Vì ở lần chạy trước file SharpHound.ps1 đã bị cách ly nên bạn cần chạy lại lệnh này để tải đủ file cho bài test:
+powershell
+Invoke-AtomicTest T1566.001 -TestNumbers 2 -GetPrereqs
+Hãy thận trọng khi sử dụng mã.
+
+2. Chạy mô phỏng Word gọi trực tiếp powershell.exe -enc ...
+
+Chạy lệnh sau để Microsoft Word tự mở, thực thi macro và sinh tiến trình con powershell.exe kèm tham số mã hóa Base64:
+powershell
+Invoke-AtomicTest T1566.001 -TestNumbers 2 -InputArgs @{
+    "ms_product" = "Word"
+    "attack_command" = "powershell.exe -NoP -NonI -W Hidden -enc VwByAGkAdABlAC0ASABvAHMAdAAgACIAQQB0AG8AbQBpAGMAVABlAHMAdAAiAA=="
+}
+Hãy thận trọng khi sử dụng mã.
+(Nếu muốn giả lập thêm trên Excel, bạn chỉ cần đổi "Word" thành "Excel" và chạy lại lệnh trên.)
+
+3. Kiểm tra nhanh log trên Splunk
+
+Mở Splunk Search và kiểm tra xem đã nhận được sự kiện với các đặc điểm sau chưa:
+• Parent Process: WINWORD.EXE (hoặc EXCEL.EXE)
+• Child Process: powershell.exe
+• Command Line: chứa -enc VwByAGkAdABlAC0ASABvAHMAdAAgACIAQQB0AG8AbQBpAGMAVABlAHMAdAAiAA==
+• Event ID tương ứng: Sysmon Event ID 1 hoặc Windows Security Event ID 4688 (kèm PowerShell Event ID 4104 giải mã nội dung Write-Host "AtomicTest").
+
+4. Dọn dẹp sau khi test xong
+
+Sau khi xác nhận Splunk đã bắt được alert/log, chạy lệnh dọn dẹp môi trường:
+powershell
+Invoke-AtomicTest T1566.001 -TestNumbers 2 -Cleanup
