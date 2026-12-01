@@ -1,42 +1,4 @@
-
-Bước 1: Tìm đúng số thứ tự bài test có sẵn tham số PowerShell trong T1566.001
-
-powershell
-Import-Module C:\AtomicRedTeam\invoke-atomicredteam\Invoke-AtomicRedTeam.psd1 -Force
-Invoke-AtomicTest T1566.001 -ShowDetailsBrief
-Hãy thận trọng khi sử dụng mã.
-(Nhìn danh sách hiện ra: Test #1 thường là "Download Macro-Enabled Phishing Attachment" — bài này tải sẵn file .docm có macro gọi PowerShell từ GitHub của Atomic Red Team).
-
-Bước 2: Chạy đúng bài test chuẩn của Atomic Red Team (T1566.001 - Test #1)
-
-powershell
-# Tải file tài liệu chứa macro mẫu từ Atomic Red Team
-Invoke-AtomicTest T1566.001 -TestNumbers 1 -GetPrereqs
-
-# Thực thi mở Word và chạy macro bên trong
-Invoke-AtomicTest T1566.001 -TestNumbers 1
-Hãy thận trọng khi sử dụng mã.
-
-Bước 3: Kiểm tra kết quả trên Splunk
-
-Chạy nguyên câu truy vấn SPL của bạn trên Splunk:
-spl
-(index=sysmon OR index=windows) EventCode=1
-ParentImage IN ("*WINWORD.EXE","*EXCEL.EXE","*OUTLOOK.EXE")
-Image IN ("*powershell.exe","*cmd.exe","*wscript.exe","*cscript.exe")
-| table _time, ComputerName, user, ParentImage, Image, CommandLine
-Hãy thận trọng khi sử dụng mã.
-
-Bước 4: Dọn dẹp sau khi có log
-
-powershell
-Invoke-AtomicTest T1566.001 -TestNumbers 1 -Cleanup
-Hãy thận trọng khi sử dụng mã.
-(Lưu ý: Nếu chạy T1566.001 -ShowDetailsBrief ở Bước 1 mà bạn thấy có bài test nào khác ghi rõ chữ PowerShell hoặc Encoded trong danh sách, bạn chỉ cần thay số 1 bằng số thứ tự của bài đó.)
-
-
-
-
+THỦ CÔNG:
 # 1. Cấp quyền cho phép PowerShell điều khiển VBA Project của Word
 $regPath = "HKCU:\Software\Microsoft\Office\16.0\Word\Security"
 If (!(Test-Path $regPath)) { New-Item -Path $regPath -Force | Out-Null }
@@ -76,3 +38,8 @@ $docRun.Close($false)
 $wordRun.Quit()
 [System.Runtime.Interopservices.Marshal]::ReleaseComObject($wordRun) | Out-Null
 Remove-Item $docPath -Force -ErrorAction SilentlyContinue
+
+
+ATOMIC RED TEAMING:
+Invoke-AtomicTest T1204.002 -TestNumbers 3 (mở CMD
+Invoke-AtomicTest T1566.001 -TestNumbers 2 (mở ping.exe ping tới 8.8.8.8)
