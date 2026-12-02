@@ -1,6 +1,8 @@
 
-auditpol /set /subcategory:"Other Object Access Events" /success:enable /failure:enable
-auditpol /get /subcategory:"Other Object Access Events"
+Trên DC-01/APP-01/WS-01, chạy lệnh: schtasks /create /tn "WindowsSystemUpdate" /tr "powershell.exe -NoP -W Hidden -enc SQBFAFgAIAAoACQAZQBuAHYAOgBBAFAAUABEAEEAVABBACkA" /sc once /st 02:00 /f
+
+
+schtasks /create /tn "SplunkLab_TestTask" /tr "cmd.exe /c echo SplunkDetectionTest > C:\Windows\Temp\splunk_test.txt" /sc once /st 23:59 /f
 
 # regex
 ^(?=^.{4,16}$)(?:(?:nova|Nova)(?:land|Land|group|Group|admin|Admin)*|(?:admin|Admin))(?:[0-9!@])*$
