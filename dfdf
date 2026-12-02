@@ -1,0 +1,8 @@
+# 1. Tạo thư mục con T1102 trong Downloads
+New-Item -ItemType Directory -Path "C:\Users\user1\Downloads\T1102" -Force
+
+# 2. Di chuyển và đổi tên file custom_c2_dns_test.yaml thành T1102.yaml
+Move-Item -Path "C:\Users\user1\Downloads\custom_c2_dns_test.yaml" -Destination "C:\Users\user1\Downloads\T1102\T1102.yaml" -Force
+
+# 3. Chạy lại bài test (trỏ vào thư mục gốc Downloads)
+Invoke-AtomicTest T1102 -PathToAtomicsFolder "C:\Users\user1\Downloads"
