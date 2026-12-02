@@ -1,3 +1,7 @@
+
+auditpol /set /subcategory:"Other Object Access Events" /success:enable /failure:enable
+auditpol /get /subcategory:"Other Object Access Events"
+
 # regex
 ^(?=^.{4,16}$)(?:(?:nova|Nova)(?:land|Land|group|Group|admin|Admin)*|(?:admin|Admin))(?:[0-9!@])*$
 
