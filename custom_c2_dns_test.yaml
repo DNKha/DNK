@@ -1,0 +1,40 @@
+attack_technique: T1102
+display_name: Custom DNS Query and Web C2 Emulation (Discord, Pastebin, Telegram)
+atomic_tests:
+  - name: Emulate PowerShell, CMD, and Wscript DNS Queries & Payload Fetch
+    auto_generated_guid: 8f3b2c1a-9d4e-4f1a-8b2c-1e3f4a5b6c7d
+    description: |
+      Mô phỏng tiến trình PowerShell, cmd.exe và wscript.exe truy vấn DNS và kết nối HTTP/HTTPS tới Discord, Pastebin, Telegram để kiểm tra khả năng phát hiện của EDR/SIEM.
+    supported_platforms:
+      - windows
+    input_arguments:
+      domains:
+        description: Danh sách tên miền C2/Web Service cần truy vấn
+        type: string
+        default: "discord.com,pastebin.com,api.telegram.org"
+    executor:
+      name: powershell
+      elevation_required: false
+      command: |
+        # 1. PowerShell truy vấn DNS và gửi yêu cầu Web (dấu hiệu C2 / tải payload)
+        $domainList = "#{domains}".Split(",")
+        foreach ($d in $domainList) {
+            Resolve-DnsName -Name $d -Type A -ErrorAction SilentlyContinue | Out-Null
+            try { Invoke-WebRequest -Uri "https://$d" -UserAgent "Mozilla/5.0 (Windows NT; AtomicRedTeam)" -UseBasicParsing -TimeoutSec 5 | Out-Null } catch {}
+        }
+
+        # 2. CMD gọi nslookup truy vấn DNS
+        cmd.exe /c "nslookup pastebin.com && nslookup discord.com && nslookup api.telegram.org"
+
+        # 3. Tạo và chạy VBScript qua wscript.exe để tạo kết nối HTTP (dấu hiệu tải payload)
+        $vbsPath = "$env:TEMP\atomic_c2_sim.vbs"
+        $vbsCode = @"
+        On Error Resume Next
+        Set http = CreateObject("MSXML2.ServerXMLHTTP.6.0")
+        http.Open "GET", "https://pastebin.com", False
+        http.Send
+        "@
+        Set-Content -Path $vbsPath -Value $vbsCode
+        wscript.exe //B //Nologo $vbsPath
+      cleanup_command: |
+        Remove-Item -Path "$env:TEMP\atomic_c2_sim.vbs" -Force -ErrorAction SilentlyContinue
